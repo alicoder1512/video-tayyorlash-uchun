@@ -1,4 +1,5 @@
-// Admin panel: kompyuterlarga token berish, cheklash, yangi versiya chiqarish. Faqat admin kompyuterida ishlaydi.
+// Mahalliy admin panel: yangi versiyani chiqarish (manba fayllar shu kompyuterda). Faqat admin kompyuterida ishlaydi.
+// Token berish va cheklash — veb panelda: https://aicoder.uz/kalit/admin (admin/kalit-server.mjs).
 //   node admin/panel.mjs [--port 8790] [--och]     — panel (http://localhost:8790)
 //   node admin/panel.mjs --yangi-kalit             — birinchi marta: asosiy kalitni yaratadi (admin/.sir/kalit.json)
 //   node admin/panel.mjs --nashr "izoh"            — panelsiz: paketni yig'ib, GitHub'ga yuborish
@@ -9,15 +10,13 @@ import http from 'http';
 import path from 'path';
 import crypto from 'crypto';
 import { spawnSync, spawn } from 'child_process';
-import { ILDIZ, REPO, tokenYasa, kodTozala, kompyuterKodi, paketYasa, paketOch } from '../ochar.mjs';
+import { ILDIZ, REPO, paketYasa, paketOch } from '../ochar.mjs';
 
 const SIR = path.join(ILDIZ, 'admin', '.sir');
 const KALIT = path.join(SIR, 'kalit.json');
-const ROYXAT = path.join(SIR, 'kompyuterlar.json');
-const RUXSAT = path.join(ILDIZ, 'ruxsat.json');
 const PAKET = path.join(ILDIZ, 'yuk', 'paket.bin');
 const VERSIYA = path.join(ILDIZ, 'yuk', 'versiya.json');
-const OCHIQ = new Set(['README.md', 'BOSHLASH.md', 'ochar.mjs', 'ruxsat.json', 'ADMIN-PANEL.bat', '.gitignore', '.gitattributes']);
+const OCHIQ = new Set(['README.md', 'BOSHLASH.md', 'ochar.mjs', 'ADMIN-PANEL.bat', '.gitignore', '.gitattributes']);
 
 const oqi = (f, sukut) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return sukut; } };
 const yoz = (f, d) => { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, JSON.stringify(d, null, 2) + '\n'); };
@@ -36,12 +35,6 @@ function yubor(fayllar, xabar) {
   if (!c.ok) return c;
   const p = git('push');
   return { ok: p.ok, chiqish: p.ok ? 'GitHub\'ga yuborildi' : 'commit qilindi, lekin push yiqildi:\n' + p.chiqish };
-}
-
-// ---------- ruxsat.json (ochiq, GitHub'da) ----------
-function ruxsatYangila() {
-  const cheklangan = oqi(ROYXAT, []).filter((k) => k.holat === 'cheklangan').map((k) => k.kod).sort();
-  yoz(RUXSAT, { _izoh: 'Admin cheklagan kompyuter kodlari. Admin panel yangilaydi — qo\'lda o\'zgartirmang.', yangilandi: new Date().toISOString(), cheklangan });
 }
 
 // ---------- paket ----------
@@ -95,39 +88,12 @@ function holat() {
     try { ozgargan = tarkibYigla().fayllar.filter((f) => fs.statSync(path.join(ILDIZ, f.yol)).mtimeMs > vaqt).map((f) => f.yol).slice(0, 30); } catch { }
   }
   return {
-    kalitBor: !!kalit(), kalitYoli: KALIT, repo: REPO, ozKodi: kompyuterKodi(),
-    kompyuterlar: oqi(ROYXAT, []), versiya: v, ozgargan,
+    kalitBor: !!kalit(), kalitYoli: KALIT, repo: REPO, versiya: v, ozgargan,
     remote: git('remote', 'get-url', 'origin').chiqish, yuborilmagan: git('log', '--oneline', '@{u}..').chiqish,
   };
 }
 const API = {
   holat: () => holat(),
-  qosh: ({ kod, nom }) => {
-    const k = kalit(); if (!k) throw new Error('kalit yo\'q');
-    kod = kodTozala(kod);
-    if (!/^[0-9A-Z]{4}-[0-9A-Z]{4}-[0-9A-Z]{4}$/.test(kod)) throw new Error('Kompyuter kodi XXXX-XXXX-XXXX ko\'rinishida bo\'lishi kerak');
-    const r = oqi(ROYXAT, []);
-    let yozuv = r.find((x) => x.kod === kod);
-    if (!yozuv) { yozuv = { kod, nom: nom || '', qoshildi: bugun(), holat: 'faol' }; r.push(yozuv); }
-    else if (nom) yozuv.nom = nom;
-    yozuv.token_berildi = bugun();
-    yoz(ROYXAT, r);
-    return { kod, token: tokenYasa(k, kod, yozuv.nom) };
-  },
-  token: ({ kod }) => {
-    const k = kalit(); if (!k) throw new Error('kalit yo\'q');
-    const y = oqi(ROYXAT, []).find((x) => x.kod === kod);
-    if (!y) throw new Error('topilmadi');
-    return { kod, token: tokenYasa(k, kod, y.nom) };
-  },
-  nomla: ({ kod, nom }) => { const r = oqi(ROYXAT, []); const y = r.find((x) => x.kod === kod); if (y) { y.nom = nom; yoz(ROYXAT, r); } return { ok: true }; },
-  cheklash: ({ kod, cheklansin }) => {
-    const r = oqi(ROYXAT, []); const y = r.find((x) => x.kod === kod);
-    if (!y) throw new Error('topilmadi');
-    y.holat = cheklansin ? 'cheklangan' : 'faol'; y.ozgardi = bugun();
-    yoz(ROYXAT, r); ruxsatYangila();
-    return { git: yubor(['ruxsat.json'], `ruxsat: ${kod} ${cheklansin ? 'cheklandi' : 'qayta yoqildi'}`) };
-  },
   nashr: ({ izoh }) => nashr(izoh),
   yubor: () => { const p = git('push'); return { git: { ok: p.ok, chiqish: p.chiqish || 'yuborildi' } }; },
 };
@@ -161,9 +127,7 @@ const ol = (k, s) => (arg.includes(k) ? arg[arg.indexOf(k) + 1] : s);
 if (arg.includes('--yangi-kalit')) {
   if (fs.existsSync(KALIT)) { console.error(`Kalit allaqachon bor: ${KALIT}\nYangisi kerak bo'lsa — eskisini o'zingiz ko'chiring (hamma tokenlar ishlamay qoladi).`); process.exit(1); }
   yoz(KALIT, { kalit: crypto.randomBytes(32).toString('hex'), yaratildi: new Date().toISOString() });
-  if (!fs.existsSync(ROYXAT)) yoz(ROYXAT, []);
-  ruxsatYangila();
-  console.log(`Kalit yaratildi: ${KALIT}\nUni fleshkaga zaxiralang.`);
+  console.log(`Kalit yaratildi: ${KALIT}\nUni fleshkaga zaxiralang va serverga ham qo'ying (/opt/kalit/data/kalit.json).`);
 } else if (arg.includes('--tarkib')) {
   // Paketga nima kiradi (hech narsa yozmaydi): eng katta 25 fayl va papkalar bo'yicha jami
   const { fayllar, yoq } = tarkibYigla();

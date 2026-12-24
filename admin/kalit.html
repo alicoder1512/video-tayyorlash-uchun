@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Kalit admin</title>
+<style>
+  :root {
+    --fon: #f6f5f2; --karta: #ffffff; --matn: #1d1d1b; --sust: #6b6a66; --chiziq: #e3e1db;
+    --asosiy: #1f5eff; --asosiy-matn: #ffffff; --yashil: #17803d; --yashil-fon: #e5f5ea; --qizil: #b42318; --qizil-fon: #fdecea;
+    --sariq-fon: #fff6db; --sariq: #8a5a00; --kod-fon: #f0efeb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fon: #161615; --karta: #201f1d; --matn: #ecebe7; --sust: #9c9a94; --chiziq: #34322f;
+      --asosiy: #5b8cff; --yashil: #4cc27a; --yashil-fon: #16301f; --qizil: #ff7b6e; --qizil-fon: #3a1c19;
+      --sariq-fon: #33290f; --sariq: #f0c14b; --kod-fon: #2a2926; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fon); color: var(--matn); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1000px; margin: 0 auto; padding: 28px 16px 60px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  h1 { font-size: 22px; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .sust { color: var(--sust); font-size: 13px; }
+  section { background: var(--karta); border: 1px solid var(--chiziq); border-radius: 12px; padding: 18px; margin-top: 16px; }
+  .qator { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--sust); flex: 1 1 200px; }
+  input { font: inherit; padding: 9px 11px; border: 1px solid var(--chiziq); border-radius: 8px; background: var(--fon); color: var(--matn); width: 100%; }
+  input.kod { font-family: Consolas, monospace; letter-spacing: 1px; text-transform: uppercase; }
+  button { font: inherit; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--chiziq); background: var(--karta); color: var(--matn); cursor: pointer; white-space: nowrap; }
+  button.asosiy { background: var(--asosiy); border-color: var(--asosiy); color: var(--asosiy-matn); }
+  button.xavf { color: var(--qizil); }
+  button:disabled { opacity: .5; cursor: default; }
+  .kirish { max-width: 380px; margin: 12vh auto 0; }
+  .kirish form { display: grid; gap: 12px; }
+  .xato { color: var(--qizil); font-size: 13px; min-height: 1.2em; }
+  .token { margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--yashil-fon); display: none; }
+  .token code { display: block; word-break: break-all; font: 13px/1.45 Consolas, monospace; background: var(--karta); padding: 10px; border-radius: 8px; margin: 8px 0; user-select: all; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--chiziq); vertical-align: middle; }
+  th { font-size: 12px; color: var(--sust); font-weight: 600; }
+  td.kod { font-family: Consolas, monospace; white-space: nowrap; }
+  td.amal { text-align: right; white-space: nowrap; }
+  td.amal button { padding: 6px 10px; font-size: 13px; }
+  .belgi { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .faol { background: var(--yashil-fon); color: var(--yashil); }
+  .cheklangan { background: var(--qizil-fon); color: var(--qizil); }
+  .nom { border: 1px solid transparent; background: transparent; padding: 4px 6px; }
+  .nom:hover, .nom:focus { border-color: var(--chiziq); background: var(--fon); }
+  .bosh { color: var(--sust); text-align: center; padding: 18px; }
+  .jadval { overflow-x: auto; }
+  .xabar { margin-top: 10px; font-size: 13px; }
+  [hidden] { display: none !important; }
+  @media (max-width: 640px) { td.amal { white-space: normal; } td.amal button { margin: 2px 0; } }
+</style>
+</head>
+<body>
+<main>
+  <!-- Kirish / birinchi sozlash -->
+  <div class="kirish" id="kirishOyna" hidden>
+    <section>
+      <h2 id="kirishSarlavha">Kirish</h2>
+      <form id="kirishForma">
+        <label id="kodQator" hidden>Bir martalik o'rnatish kodi<input id="sozlashKod" autocomplete="off"></label>
+        <label><span id="parolYorliq">Parol</span><input id="parol" type="password" autocomplete="current-password" required></label>
+        <label id="parol2Qator" hidden>Parolni takrorlang<input id="parol2" type="password" autocomplete="new-password"></label>
+        <div class="xato" id="kirishXato"></div>
+        <button class="asosiy" id="kirishTugma">Kirish</button>
+      </form>
+    </section>
+  </div>
+
+  <!-- Panel -->
+  <div id="panel" hidden>
+    <header>
+      <div><h1>Kalit admin</h1><div class="sust">Video tayyorlash vositalari: kompyuterlarga ruxsat</div></div>
+      <div><button id="parolTugma">Parolni almashtirish</button> <button id="chiqishTugma">Chiqish</button></div>
+    </header>
+
+    <section id="parolQuti" hidden>
+      <h2>Parolni almashtirish</h2>
+      <div class="qator">
+        <label>Hozirgi parol<input id="eskiParol" type="password" autocomplete="current-password"></label>
+        <label>Yangi parol (kamida 12 belgi)<input id="yangiParol" type="password" autocomplete="new-password"></label>
+        <button class="asosiy" id="parolSaqla">Saqlash</button>
+      </div>
+      <div class="xabar" id="parolXabar"></div>
+    </section>
+
+    <section>
+      <h2>Yangi kompyuterga ruxsat berish</h2>
+      <div class="sust" style="margin-bottom:12px">O'sha kompyuterdagi Claude o'rnatish paytida «Kompyuter kodi»ni ko'rsatadi. Kodni shu yerga yozing, token oling va tokenni o'sha kompyuterdagi Claude chatiga yuboring.</div>
+      <div class="qator">
+        <label>Kompyuter kodi<input id="kod" class="kod" placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off"></label>
+        <label>Nomi (o'zingiz uchun)<input id="nom" placeholder="masalan: 2-xona, 5-kompyuter" autocomplete="off"></label>
+        <button class="asosiy" id="yasaTugma">Token yasash</button>
+      </div>
+      <div class="token" id="tokenQuti">
+        <b id="tokenSarlavha"></b>
+        <code id="tokenMatn"></code>
+        <button id="nusxaTugma">Nusxalash</button>
+        <span class="sust" style="margin-left:8px">Claude chatiga shunday yozing: <i>«Token: VT1-…»</i></span>
+      </div>
+      <div class="xabar xato" id="yasaXato"></div>
+    </section>
+
+    <section>
+      <h2>Kompyuterlar</h2>
+      <div class="jadval"><table>
+        <thead><tr><th>Nomi</th><th>Kod</th><th>Qo'shilgan</th><th>Oxirgi marta</th><th>Holat</th><th></th></tr></thead>
+        <tbody id="royxat"></tbody>
+      </table></div>
+      <div class="sust" style="margin-top:10px">«Cheklash» darhol kuchga kiradi: o'sha kompyuter keyingi tekshiruvda (ko'pi bilan 1 soat ichida, vosita ishga tushganda) vositalarni o'chirib tashlaydi, foydalanuvchining o'z videolari qoladi. «Oxirgi marta» — kompyuter so'nggi marta tekshirilgan vaqt.</div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const BASE = '/kalit/api/';
+async function api(nom, tana = {}) {
+  const r = await fetch(BASE + nom, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(tana), credentials: 'same-origin' });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { korsat('kirish'); throw new Error('kirish kerak'); }
+  if (!r.ok) throw new Error(j.xato || ('xato ' + r.status));
+  return j;
+}
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let sozlashRejimi = false;
+function korsat(qaysi) { $('kirishOyna').hidden = qaysi !== 'kirish'; $('panel').hidden = qaysi !== 'panel'; if (qaysi === 'kirish') $(sozlashRejimi ? 'sozlashKod' : 'parol').focus(); }
+function vaqt(iso) {
+  if (!iso) return '<span class="sust">hali yo\'q</span>';
+  const d = new Date(iso), s = (Date.now() - d) / 1000;
+  const n = s < 120 ? 'hozirgina' : s < 3600 ? Math.round(s / 60) + ' daqiqa oldin' : s < 86400 ? Math.round(s / 3600) + ' soat oldin' : Math.round(s / 86400) + ' kun oldin';
+  return `<span title="${esc(d.toLocaleString())}">${n}</span>`;
+}
+function tokenKorsat(kod, nom, token) {
+  $('tokenQuti').style.display = 'block';
+  $('tokenSarlavha').textContent = `Token: ${nom || kod}`;
+  $('tokenMatn').textContent = token;
+  $('tokenQuti').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+async function yangila() {
+  const h = await api('holat');
+  korsat('panel');
+  const tb = $('royxat');
+  tb.innerHTML = h.kompyuterlar.length ? '' : '<tr><td colspan="6" class="bosh">Hali kompyuter qo\'shilmagan</td></tr>';
+  for (const k of h.kompyuterlar) {
+    const tr = document.createElement('tr');
+    const ch = k.holat === 'cheklangan';
+    tr.innerHTML = `<td><input class="nom" value="${esc(k.nom)}" placeholder="nomsiz"></td><td class="kod">${esc(k.kod)}</td>
+      <td class="sust">${esc(k.qoshildi)}</td><td class="sust">${vaqt(k.korildi)}${k.versiya ? ' · v' + esc(k.versiya) : ''}</td>
+      <td><span class="belgi ${ch ? 'cheklangan' : 'faol'}">${ch ? 'cheklangan' : 'faol'}</span></td>
+      <td class="amal"><button data-t>Token</button> <button data-c class="${ch ? '' : 'xavf'}">${ch ? 'Qayta yoqish' : 'Cheklash'}</button></td>`;
+    tr.querySelector('.nom').onchange = (e) => api('nomla', { kod: k.kod, nom: e.target.value });
+    tr.querySelector('[data-t]').onclick = async () => { const r = await api('token', { kod: k.kod }); tokenKorsat(k.kod, k.nom, r.token); };
+    tr.querySelector('[data-c]').onclick = async (e) => {
+      if (!ch && !confirm(`${k.nom || k.kod} cheklansinmi? O'sha kompyuterdan vositalar o'chiriladi.`)) return;
+      e.target.disabled = true;
+      await api('cheklash', { kod: k.kod, cheklansin: !ch }).catch((er) => alert(er.message));
+      yangila();
+    };
+    tb.appendChild(tr);
+  }
+}
+$('kirishForma').onsubmit = async (e) => {
+  e.preventDefault();
+  $('kirishXato').textContent = '';
+  try {
+    if (sozlashRejimi) {
+      if ($('parol').value !== $('parol2').value) throw new Error('Parollar bir xil emas');
+      if ($('parol').value.length < 12) throw new Error('Parol kamida 12 belgi bo\'lsin');
+      await api('sozla', { kod: $('sozlashKod').value, parol: $('parol').value });
+    } else await api('kirish', { parol: $('parol').value });
+    $('parol').value = $('parol2').value = '';
+    sozlashRejimi = false;
+    yangila();
+  } catch (er) { $('kirishXato').textContent = er.message; }
+};
+$('yasaTugma').onclick = async () => {
+  $('yasaXato').textContent = '';
+  try { const nom = $('nom').value.trim(); const r = await api('qosh', { kod: $('kod').value, nom }); tokenKorsat(r.kod, nom, r.token); $('kod').value = ''; $('nom').value = ''; yangila(); }
+  catch (er) { $('yasaXato').textContent = er.message; }
+};
+$('kod').onkeydown = $('nom').onkeydown = (e) => { if (e.key === 'Enter') $('yasaTugma').click(); };
+$('nusxaTugma').onclick = async () => { await navigator.clipboard.writeText($('tokenMatn').textContent); $('nusxaTugma').textContent = 'Nusxalandi'; setTimeout(() => ($('nusxaTugma').textContent = 'Nusxalash'), 1500); };
+$('chiqishTugma').onclick = async () => { await api('chiqish'); korsat('kirish'); };
+$('parolTugma').onclick = () => { $('parolQuti').hidden = !$('parolQuti').hidden; };
+$('parolSaqla').onclick = async () => {
+  try { await api('parol', { eski: $('eskiParol').value, yangi: $('yangiParol').value }); $('parolXabar').textContent = 'Parol almashtirildi. Qayta kiring.'; setTimeout(() => korsat('kirish'), 1200); }
+  catch (er) { $('parolXabar').textContent = er.message; }
+};
+(async () => {
+  const b = await api('boshlash');
+  if (!b.parolBor) {
+    sozlashRejimi = true;
+    $('kirishSarlavha').textContent = 'Birinchi marta: parol o\'rnatish';
+    $('kodQator').hidden = false; $('parol2Qator').hidden = false;
+    $('parolYorliq').textContent = 'Yangi parol (kamida 12 belgi)';
+    $('parol').autocomplete = 'new-password';
+    $('kirishTugma').textContent = 'Parolni o\'rnatish';
+  }
+  if (b.kirgan) yangila(); else korsat('kirish');
+})();
+</script>
+</body>
+</html>

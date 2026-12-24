@@ -23,6 +23,8 @@ GitHub hisobi kerak emas. Faqat Windows 10/11.
 
 ## Admin
 
-`ADMIN-PANEL.bat` → http://localhost:8790: kompyuter kodidan token yasash, kompyuterni cheklash yoki qayta yoqish,
-yangi versiyani chiqarish. Panel faqat asosiy kalit (`admin/.sir/kalit.json`) bor kompyuterda ishlaydi. Kalit GitHub'ga
-yuklanmaydi.
+- **https://aicoder.uz/kalit/admin** (parol bilan): kompyuter kodidan token yasash, kompyuterni cheklash yoki qayta yoqish,
+  har kompyuter oxirgi marta qachon ishlagani. Kompyuterlar ruxsatni shu serverdan so'raydi (`admin/kalit-server.mjs`).
+- `ADMIN-PANEL.bat` → http://localhost:8790 (admin kompyuterida): yangi versiyani chiqarish.
+
+Asosiy kalit (`admin/.sir/kalit.json`) GitHub'ga yuklanmaydi.

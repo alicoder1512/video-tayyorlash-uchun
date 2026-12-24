@@ -1,7 +1,7 @@
 // Video tayyorlash vositalarini ochish (faollashtirish), tekshirish va yangilash. Faqat node, tashqi paketsiz.
 //   node ochar.mjs kod                 — shu kompyuterning kodi (admin panelga yoziladi)
 //   node ochar.mjs faollashtir <token>  — tokenni tekshiradi, yuk/paket.bin ni ochadi, fayllarni joylaydi
-//   node ochar.mjs tekshir             — ruxsat bormi (admin cheklagan bo'lsa — fayllarni olib tashlaydi)
+//   node ochar.mjs tekshir             — ruxsat bormi (aicoder.uz/kalit; admin cheklagan bo'lsa — fayllarni olib tashlaydi)
 //   node ochar.mjs yangila             — git pull + yangi paketni ochish (+ npm ci, skill)
 //   node ochar.mjs skill               — Claude skill'ini va umumiy CLAUDE.md dagi yo'llanmani o'rnatadi
 //   node ochar.mjs holat               — faolmi, versiya, oxirgi tekshiruv
@@ -19,8 +19,7 @@ export const ILDIZ = import.meta.dirname;
 const FAOL = path.join(ILDIZ, '.faol');
 const ADMIN_KALIT = path.join(ILDIZ, 'admin', '.sir', 'kalit.json');
 const PAKET = path.join(ILDIZ, 'yuk', 'paket.bin');
-const RUXSAT_URL = `https://raw.githubusercontent.com/${REPO}/main/ruxsat.json`;
-const RUXSAT_API = `https://api.github.com/repos/${REPO}/contents/ruxsat.json?ref=main`;
+const TEKSHIR_URL = 'https://aicoder.uz/kalit/tekshir';
 const TEKSHIR_ORALIQ = 3600e3;          // shuncha vaqt ichida qayta so'ralmaydi (cheklash ko'pi bilan 1 soatda yetadi)
 const OFLAYN_MUDDAT = 7 * 24 * 3600e3;  // internet bo'lmasa shuncha kun ishlayveradi
 const SKILL_NOMI = 'reklama-video';
@@ -103,26 +102,18 @@ export function paketOch(buf, kalitHex) {
   return { malumot: bosh, fayllar };
 }
 
-// ---------- ruxsat (cheklash ro'yxati GitHub'da) ----------
-async function ruxsatOl() {
-  // GitHub «main» ni bir necha daqiqa keshlaydi (raw ham, API ham). Shuning uchun avval git bilan main ning HOZIRGI commit'ini
-  // olamiz va faylni shu commit bo'yicha o'qiymiz (commit manzili o'zgarmaydi — eski nusxa chiqmaydi). Git bo'lmasa — API, raw.
-  const urllar = [];
-  const ls = spawnSync('git', ['ls-remote', `https://github.com/${REPO}.git`, 'refs/heads/main'], { encoding: 'utf8', timeout: 15000, windowsHide: true });
-  const sha = /^([0-9a-f]{40})\s/.exec(ls.stdout || '')?.[1];
-  if (sha) urllar.push([`https://raw.githubusercontent.com/${REPO}/${sha}/ruxsat.json`, {}]);
-  urllar.push([RUXSAT_API, { Accept: 'application/vnd.github.raw+json' }], [RUXSAT_URL + '?t=' + Date.now(), { 'Cache-Control': 'no-cache' }]);
-  let xato;
-  for (const [url, sarlavha] of urllar) {
-    try {
-      const r = await fetch(url, { signal: AbortSignal.timeout(10000), headers: { 'User-Agent': 'video-tayyorlash', ...sarlavha } });
-      if (r.ok) return await r.json();
-      xato = new Error('HTTP ' + r.status);
-    } catch (e) { xato = e; }
-  }
-  throw xato;
+// ---------- ruxsat (aicoder.uz/kalit — admin panel serveri) ----------
+// Kalit serveri (admin panel shu yerda): {holat: faol | cheklangan | nomalum}. Server oxirgi ko'rilgan vaqtni yozadi.
+async function ruxsatOl(kod) {
+  const versiya = oqiJson(path.join(FAOL, 'holat.json'), {}).versiya;
+  const r = await fetch(TEKSHIR_URL, {
+    method: 'POST', signal: AbortSignal.timeout(10000),
+    headers: { 'Content-Type': 'application/json', 'User-Agent': 'video-tayyorlash' }, body: JSON.stringify({ kod, v: versiya }),
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
 }
-const cheklanganmi = (rx, kod) => (rx?.cheklangan || []).map(kodTozala).includes(kod);
+const cheklanganmi = (rx) => rx?.holat === 'cheklangan';
 
 export async function tekshir({ majburiy = false, jim = false } = {}) {
   if (adminmi()) return true;
@@ -133,7 +124,7 @@ export async function tekshir({ majburiy = false, jim = false } = {}) {
   const holat = oqiJson(path.join(FAOL, 'holat.json'), {});
   if (!majburiy && holat.tekshirildi && Date.now() - Date.parse(holat.tekshirildi) < TEKSHIR_ORALIQ) return true;
   let rx;
-  try { rx = await ruxsatOl(); }
+  try { rx = await ruxsatOl(kod); }
   catch (e) {
     if (holat.tekshirildi && Date.now() - Date.parse(holat.tekshirildi) < OFLAYN_MUDDAT) {
       if (!jim) console.log(`(ruxsat tekshirilmadi — internet yo'q: ${e.message}; oflayn ishlash davom etadi)`);
@@ -141,7 +132,7 @@ export async function tekshir({ majburiy = false, jim = false } = {}) {
     }
     to_xta('Ruxsatni tekshirish uchun internet kerak (7 kundan beri tekshirilmagan). Internetga ulanib qayta urinib ko\'ring.');
   }
-  if (cheklanganmi(rx, kod)) { olibTashla(); to_xta(`Bu kompyuter (${kod}) uchun ruxsat admin tomonidan cheklangan. Vositalar olib tashlandi.`); }
+  if (cheklanganmi(rx)) { olibTashla(); to_xta(`Bu kompyuter (${kod}) uchun ruxsat admin tomonidan cheklangan. Vositalar olib tashlandi.`); }
   yozJson(path.join(FAOL, 'holat.json'), { ...holat, tekshirildi: new Date().toISOString() });
   return true;
 }
@@ -247,8 +238,8 @@ async function asosiy() {
     const kod = kompyuterKodi();
     const t = tokenOch(token, kod);
     let rx = null;
-    try { rx = await ruxsatOl(); } catch (e) { console.log(`(ruxsat ro'yxati olinmadi: ${e.message} — keyinroq tekshiriladi)`); }
-    if (cheklanganmi(rx, kod)) throw new Error(`Bu kompyuter (${kod}) admin tomonidan cheklangan.`);
+    try { rx = await ruxsatOl(kod); } catch (e) { console.log(`(ruxsat serveri javob bermadi: ${e.message} — keyinroq tekshiriladi)`); }
+    if (cheklanganmi(rx)) throw new Error(`Bu kompyuter (${kod}) admin tomonidan cheklangan.`);
     const { malumot, soni } = joyla(t.k);
     fs.mkdirSync(FAOL, { recursive: true });
     fs.writeFileSync(path.join(FAOL, 'token'), token.trim());

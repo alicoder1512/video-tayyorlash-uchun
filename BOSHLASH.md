@@ -46,7 +46,7 @@ git clone https://github.com/alicoder1512/video-tayyorlash-uchun.git "<PAPKA>"
 node "<PAPKA>\ochar.mjs" kod
 ```
 Chiqqan kodni (`XXXX-XXXX-XXXX`) foydalanuvchiga katta qilib ko'rsat va shunday yoz:
-«Shu kodni adminga yuboring (yoki admin panelga o'zingiz yozing). Admin bergan tokenni shu chatga tashlang.»
+«Shu kodni adminga yuboring (yoki https://aicoder.uz/kalit/admin ga o'zingiz yozing). Admin bergan tokenni shu chatga tashlang.»
 Token kelguncha kut. Token `VT1-` bilan boshlanadi.
 
 ## 4. Faollashtirish
@@ -81,7 +81,7 @@ sababini top, tuzat va skriptni qayta ishga tushir (qayta ishga tushirish xavfsi
 | model yuklanmadi | internetni tekshir yoki `-ModelManba` bilan fleshkadan ber |
 | ovoz (Gapiring) ishlamadi | huggingface.co ochilishini tekshir: ovoz modeli birinchi marta shu yerdan yuklanadi |
 | render ishlamadi | Microsoft Edge o'rnatilganini tekshir |
-| `RUXSAT YO'Q` | 3–4-qadamlar bajarilmagan yoki admin cheklagan |
+| `RUXSAT YO'Q` | 3–4-qadamlar bajarilmagan, admin cheklagan yoki aicoder.uz ochilmayapti (internetni tekshir) |
 
 ## 6. Tekshiruv (o'zing ko'r)
 
