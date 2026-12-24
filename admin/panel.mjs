@@ -62,6 +62,9 @@ export function tarkibYigla() {
   return { fayllar, yoq };
 }
 function nashr(izoh = '', { gitsiz = false } = {}) {
+  // izoh GitHub'da ochiq ko'rinadi va kompyuterlarda «Nima yangi» bo'lib chiqadi — tasodifiy chiqarishdan himoya (2026-12-24: «versiya 4: x»)
+  izoh = String(izoh || '').trim();
+  if (izoh.length < 5 || izoh.startsWith('-')) throw new Error('«Nima o\'zgardi» izohini yozing (kamida 5 belgi) — u GitHub\'da va kompyuterlarda ko\'rinadi.');
   const k = kalit();
   if (!k) throw new Error('kalit yo\'q');
   const { fayllar, yoq } = tarkibYigla();
