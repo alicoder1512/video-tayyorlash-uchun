@@ -1,8 +1,8 @@
 {
-  "versiya": 1,
+  "versiya": 2,
   "sana": "2026-12-24",
-  "izoh": "birinchi versiya",
+  "izoh": "skill zaxirasi va qo'llanma tuzatildi",
   "fayllar": 160,
   "hajm_mb": 21.57,
-  "sha256": "c73d3e4ac94faae7c449130fc0d1b2f1dd731c4f62553bc11db186bc67f337ab"
+  "sha256": "1d470cdb17dfa744a56a5af645a96c0df0570337c13c47ca2625c1b2407adaef"
 }
