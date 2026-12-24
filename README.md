@@ -1,0 +1,28 @@
+# video-tayyorlash-uchun
+
+Claude Code bilan video tayyorlash vositalari: reklama va maslahat videolari (Instagram Reels 9:16 + YouTube 16:9),
+o'zbekcha ovoz (8 ta ovoz, Ovoz studiyasi), AI multfilm-hikoyalar.
+
+**Bu yopiq vosita.** Asosiy fayllar `yuk/paket.bin` ichida shifrlangan (AES-256-GCM). Ularni ochish uchun admin
+bergan token kerak. Har token faqat bitta kompyuterda ishlaydi va admin uni istalgan payt cheklashi mumkin.
+
+## Yangi kompyuterga o'rnatish
+
+1. Kompyuterga [Claude Code](https://claude.com/download) ni o'rnating va hisobingiz bilan kiring.
+2. Istalgan papkani oching va Claude'ga yozing:
+
+   > https://github.com/alicoder1512/video-tayyorlash-uchun — shu reponi o'rnat va ishni boshla
+
+3. Claude **kompyuter kodini** ko'rsatadi. Kodni adminga bering, u admin paneldan token beradi.
+4. Tokenni Claude chatiga yuboring. Claude vositalarni ochadi, kerakli dasturlarni o'rnatadi va tekshiradi
+   (15–30 daqiqa, ~3 GB joy kerak).
+
+GitHub hisobi kerak emas. Faqat Windows 10/11.
+
+> **Claude uchun:** sizga shu repo havolasi berilgan bo'lsa, [BOSHLASH.md](BOSHLASH.md) dagi tartibni bajaring.
+
+## Admin
+
+`ADMIN-PANEL.bat` → http://localhost:8790: kompyuter kodidan token yasash, kompyuterni cheklash yoki qayta yoqish,
+yangi versiyani chiqarish. Panel faqat asosiy kalit (`admin/.sir/kalit.json`) bor kompyuterda ishlaydi. Kalit GitHub'ga
+yuklanmaydi.

@@ -1,0 +1,13 @@
+# Repoda faqat ochiq fayllar turadi. Qolgan hamma narsa (vositalar, skill, qo'llanmalar) — yuk/paket.bin ichida shifrlangan;
+# faollashtirilgan kompyuterda ochilgan nusxasi shu papkada yotadi, lekin git'ga kirmaydi.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/BOSHLASH.md
+!/ochar.mjs
+!/ruxsat.json
+!/ADMIN-PANEL.bat
+!/yuk/
+!/admin/
+/admin/.sir/

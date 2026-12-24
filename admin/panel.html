@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin panel</title>
+<style>
+  :root {
+    --fon: #f6f5f2; --karta: #ffffff; --matn: #1d1d1b; --sust: #6b6a66; --chiziq: #e3e1db;
+    --asosiy: #1f5eff; --asosiy-matn: #ffffff; --yashil: #17803d; --yashil-fon: #e5f5ea; --qizil: #b42318; --qizil-fon: #fdecea;
+    --sariq-fon: #fff6db; --sariq: #8a5a00; --kod-fon: #f0efeb;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --fon: #161615; --karta: #201f1d; --matn: #ecebe7; --sust: #9c9a94; --chiziq: #34322f;
+      --asosiy: #5b8cff; --yashil: #4cc27a; --yashil-fon: #16301f; --qizil: #ff7b6e; --qizil-fon: #3a1c19;
+      --sariq-fon: #33290f; --sariq: #f0c14b; --kod-fon: #2a2926; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fon); color: var(--matn); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: 22px; margin: 0 0 2px; }
+  h2 { font-size: 16px; margin: 0 0 12px; }
+  .sust { color: var(--sust); font-size: 13px; }
+  section { background: var(--karta); border: 1px solid var(--chiziq); border-radius: 12px; padding: 18px; margin-top: 16px; }
+  .qator { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--sust); flex: 1 1 200px; }
+  input { font: inherit; padding: 9px 11px; border: 1px solid var(--chiziq); border-radius: 8px; background: var(--fon); color: var(--matn); }
+  input.kod { font-family: Consolas, monospace; letter-spacing: 1px; text-transform: uppercase; }
+  button { font: inherit; padding: 9px 14px; border-radius: 8px; border: 1px solid var(--chiziq); background: var(--karta); color: var(--matn); cursor: pointer; white-space: nowrap; }
+  button.asosiy { background: var(--asosiy); border-color: var(--asosiy); color: var(--asosiy-matn); }
+  button.xavf { color: var(--qizil); }
+  button:disabled { opacity: .5; cursor: default; }
+  .token { margin-top: 14px; padding: 14px; border-radius: 10px; background: var(--yashil-fon); display: none; }
+  .token code { display: block; word-break: break-all; font: 13px/1.45 Consolas, monospace; background: var(--karta); padding: 10px; border-radius: 8px; margin: 8px 0; user-select: all; }
+  .ogoh { background: var(--sariq-fon); color: var(--sariq); padding: 12px 14px; border-radius: 10px; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--chiziq); vertical-align: middle; }
+  th { font-size: 12px; color: var(--sust); font-weight: 600; }
+  td.kod { font-family: Consolas, monospace; white-space: nowrap; }
+  td.amal { text-align: right; white-space: nowrap; }
+  td.amal button { padding: 6px 10px; font-size: 13px; }
+  .belgi { display: inline-block; padding: 2px 9px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+  .faol { background: var(--yashil-fon); color: var(--yashil); }
+  .cheklangan { background: var(--qizil-fon); color: var(--qizil); }
+  .nom { border: 1px solid transparent; background: transparent; padding: 4px 6px; width: 100%; }
+  .nom:hover, .nom:focus { border-color: var(--chiziq); background: var(--fon); }
+  pre { background: var(--kod-fon); padding: 10px; border-radius: 8px; white-space: pre-wrap; font-size: 12.5px; margin: 10px 0 0; max-height: 220px; overflow: auto; }
+  .bosh { color: var(--sust); text-align: center; padding: 18px; }
+  .jadval { overflow-x: auto; }
+  @media (max-width: 640px) { td.amal { white-space: normal; } td.amal button { margin: 2px 0; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Admin panel</h1>
+  <div class="sust" id="sarlavha">yuklanmoqda…</div>
+  <div class="ogoh" id="kalitYoq" hidden></div>
+
+  <section>
+    <h2>Yangi kompyuterga ruxsat berish</h2>
+    <div class="sust" style="margin-bottom:12px">O'sha kompyuterdagi Claude o'rnatish paytida «Kompyuter kodi»ni ko'rsatadi. Kodni shu yerga yozing, token oling va tokenni o'sha kompyuterdagi Claude chatiga yuboring.</div>
+    <div class="qator">
+      <label>Kompyuter kodi<input id="kod" class="kod" placeholder="XXXX-XXXX-XXXX" maxlength="16" autocomplete="off"></label>
+      <label>Nomi (o'zingiz uchun)<input id="nom" placeholder="masalan: 2-xona, 5-kompyuter" autocomplete="off"></label>
+      <button class="asosiy" id="yasaTugma">Token yasash</button>
+    </div>
+    <div class="token" id="tokenQuti">
+      <b id="tokenSarlavha"></b>
+      <code id="tokenMatn"></code>
+      <button id="nusxaTugma">Nusxalash</button>
+      <span class="sust" style="margin-left:8px">Claude chatiga shunday yozing: <i>«Token: VT1-…»</i></span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Kompyuterlar</h2>
+    <div class="jadval"><table>
+      <thead><tr><th>Nomi</th><th>Kod</th><th>Qo'shilgan</th><th>Holat</th><th></th></tr></thead>
+      <tbody id="royxat"></tbody>
+    </table></div>
+    <div class="sust" style="margin-top:10px">«Cheklash» GitHub'dagi ro'yxatga yoziladi. O'sha kompyuter keyingi tekshiruvda (ko'pi bilan 6 soatda yoki keyingi ishda) vositalarni o'chirib tashlaydi, foydalanuvchining o'z videolari qoladi.</div>
+  </section>
+
+  <section>
+    <h2>Versiya</h2>
+    <div id="versiya" class="sust"></div>
+    <div id="ozgargan"></div>
+    <div class="qator" style="margin-top:12px">
+      <label>Nima o'zgardi (qisqa)<input id="izoh" placeholder="masalan: yangi uslub, ovoz tuzatildi" autocomplete="off"></label>
+      <button class="asosiy" id="nashrTugma">Yangi versiyani chiqarish</button>
+    </div>
+    <div class="sust" style="margin-top:8px">Manba fayllarni (vosita, skill, qo'llanmalar) shifrlaydi va GitHub'ga yuboradi. Kompyuterlarda «yangila» deyilganda shu versiya tushadi.</div>
+    <div id="yuborQuti" hidden style="margin-top:12px"><button id="yuborTugma">GitHub'ga yuborish</button> <span class="sust" id="yuborMatn"></span></div>
+    <pre id="log" hidden></pre>
+  </section>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+async function api(nom, tana) {
+  const r = await fetch('/api/' + nom, tana ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(tana) } : {});
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.xato || r.status);
+  return j;
+}
+function log(matn) { $('log').hidden = false; $('log').textContent = matn; }
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function tokenKorsat(kod, nom, token) {
+  $('tokenQuti').style.display = 'block';
+  $('tokenSarlavha').textContent = `Token: ${nom || kod}`;
+  $('tokenMatn').textContent = token;
+  $('tokenQuti').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+}
+async function yangila() {
+  const h = await api('holat');
+  $('sarlavha').textContent = `Repo: ${h.repo} · shu kompyuter kodi: ${h.ozKodi}`;
+  $('kalitYoq').hidden = h.kalitBor;
+  if (!h.kalitBor) $('kalitYoq').innerHTML = `Asosiy kalit topilmadi: <code>${esc(h.kalitYoli)}</code>. Zaxiradagi <b>kalit.json</b> ni shu joyga qo'ying va sahifani yangilang. Token yasash va yangi versiya chiqarish kalitsiz ishlamaydi.`;
+  ['yasaTugma', 'nashrTugma'].forEach((i) => ($(i).disabled = !h.kalitBor));
+  const tb = $('royxat');
+  tb.innerHTML = h.kompyuterlar.length ? '' : '<tr><td colspan="5" class="bosh">Hali kompyuter qo\'shilmagan</td></tr>';
+  for (const k of h.kompyuterlar) {
+    const tr = document.createElement('tr');
+    const ch = k.holat === 'cheklangan';
+    tr.innerHTML = `<td><input class="nom" value="${esc(k.nom)}" placeholder="nomsiz"></td><td class="kod">${esc(k.kod)}</td>
+      <td class="sust">${esc(k.qoshildi)}</td><td><span class="belgi ${ch ? 'cheklangan' : 'faol'}">${ch ? 'cheklangan' : 'faol'}</span></td>
+      <td class="amal"><button data-t>Token</button> <button data-c class="${ch ? '' : 'xavf'}">${ch ? 'Qayta yoqish' : 'Cheklash'}</button></td>`;
+    tr.querySelector('.nom').onchange = (e) => api('nomla', { kod: k.kod, nom: e.target.value });
+    tr.querySelector('[data-t]').onclick = async () => { try { const r = await api('token', { kod: k.kod }); tokenKorsat(k.kod, k.nom, r.token); } catch (e) { log('Xato: ' + e.message); } };
+    tr.querySelector('[data-c]').onclick = async (e) => {
+      if (!ch && !confirm(`${k.nom || k.kod} cheklansinmi? O'sha kompyuterdan vositalar o'chiriladi.`)) return;
+      e.target.disabled = true;
+      try { const r = await api('cheklash', { kod: k.kod, cheklansin: !ch }); log(r.git.chiqish); } catch (er) { log('Xato: ' + er.message); }
+      yangila();
+    };
+    tb.appendChild(tr);
+  }
+  const v = h.versiya;
+  $('versiya').textContent = v ? `Hozirgi versiya: ${v.versiya} · ${v.sana} · ${v.fayllar} ta fayl · paket ${v.hajm_mb} MB${v.izoh ? ' · ' + v.izoh : ''}` : 'Hali versiya chiqarilmagan.';
+  $('ozgargan').innerHTML = h.ozgargan?.length ? `<div class="ogoh">Oxirgi versiyadan keyin o'zgargan: ${h.ozgargan.map(esc).join(', ')}</div>` : '';
+  $('yuborQuti').hidden = !h.yuborilmagan;
+  $('yuborMatn').textContent = h.yuborilmagan ? 'GitHub\'ga yuborilmagan o\'zgarishlar bor' : '';
+}
+$('yasaTugma').onclick = async () => {
+  try { const r = await api('qosh', { kod: $('kod').value, nom: $('nom').value.trim() }); tokenKorsat(r.kod, $('nom').value.trim(), r.token); $('kod').value = ''; $('nom').value = ''; yangila(); }
+  catch (e) { log('Xato: ' + e.message); }
+};
+$('kod').onkeydown = $('nom').onkeydown = (e) => { if (e.key === 'Enter') $('yasaTugma').click(); };
+$('nusxaTugma').onclick = async () => { await navigator.clipboard.writeText($('tokenMatn').textContent); $('nusxaTugma').textContent = 'Nusxalandi'; setTimeout(() => ($('nusxaTugma').textContent = 'Nusxalash'), 1500); };
+$('nashrTugma').onclick = async () => {
+  $('nashrTugma').disabled = true; log('Paket yig\'ilmoqda…');
+  try { const r = await api('nashr', { izoh: $('izoh').value.trim() }); log(`Versiya ${r.versiya}: ${r.fayllar} ta fayl, ${r.asl_mb} MB → paket ${r.paket_mb} MB\n${r.yoq.length ? 'Topilmadi: ' + r.yoq.join(', ') + '\n' : ''}${r.git.chiqish}`); $('izoh').value = ''; }
+  catch (e) { log('Xato: ' + e.message); }
+  $('nashrTugma').disabled = false; yangila();
+};
+$('yuborTugma').onclick = async () => { try { const r = await api('yubor', {}); log(r.git.chiqish); } catch (e) { log('Xato: ' + e.message); } yangila(); };
+yangila().catch((e) => ($('sarlavha').textContent = 'Server bilan aloqa yo\'q: ' + e.message));
+</script>
+</body>
+</html>

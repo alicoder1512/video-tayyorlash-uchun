@@ -1,0 +1,31 @@
+{
+  "_izoh": "Shifrlangan paketga (yuk/paket.bin) nima kiradi. 'qosh' — fayl yoki papka (ildizga nisbatan), 'tashla' — shu nomli papkalar va fayl andozalari hech qayerda olinmaydi.",
+  "qosh": [
+    "CLAUDE.md",
+    "QOLLANMA.md",
+    "YORIQNOMA.md",
+    "KIDOPATH.md",
+    "ornat.ps1",
+    "OVOZ-STUDIYA.bat",
+    ".claude/launch.json",
+    "vosita",
+    "skill",
+    "tayyor/README.md",
+    "namuna/README.md",
+    "loyihalar/kidopath-target",
+    "loyihalar/alifbo-dastur",
+    "real-video/CLAUDE.md",
+    "real-video/YORIQNOMA.md",
+    "real-video/OVOZ-QOLLANMA.md",
+    "real-video/OCHIQ-MANBALAR.md",
+    "real-video/OVOZ-STUDIYA.bat",
+    "real-video/.claude/launch.json",
+    "real-video/vosita",
+    "real-video/loyihalar/sinov",
+    "real-video/loyihalar/ovoz-namuna"
+  ],
+  "tashla": {
+    "papkalar": ["node_modules", "out", "out16", "xom", "vo-sahna", "vo", "kesh", "bin", ".git", "_savat"],
+    "fayllar": ["*.f32", "_muqova.html", "whisper*.log", "varaq*.jpg", "tekshir*.jpg", "*.key", ".env", "*.stackdump", "*.mp4"]
+  }
+}
