@@ -1,8 +1,8 @@
 {
-  "versiya": 6,
+  "versiya": 7,
   "sana": "2026-12-24",
-  "izoh": "ovoz tanlash eshittirib, yozuvni tekshirish va tuzatish, pauza xatosi tuzatildi",
+  "izoh": "Gemini shabloni: qayta yasashda Style va ovoz o'zgarmaydi",
   "fayllar": 170,
   "hajm_mb": 22.22,
-  "sha256": "5b6ce2e2d925ca8949f63c2e535dcd027fa0d4f3976b4c571633d4957606aa74"
+  "sha256": "caa197fb471d1495a6596e3447f8f4064f62083ccac2d99a227c7f67154c444d"
 }
