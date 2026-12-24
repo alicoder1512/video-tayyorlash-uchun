@@ -213,7 +213,10 @@ export function skillOrnat() {
 }
 function skillOlib() {
   const S = path.join(claudePapka(), 'skills', SKILL_NOMI);
-  if (fs.existsSync(path.join(S, '.video-tayyorlash'))) fs.rmSync(S, { recursive: true, force: true });
+  // Faqat shu papka o'rnatgan skill o'chadi (boshqa papkadagi nusxa o'rnatgan bo'lsa — tegilmaydi)
+  const belgi = path.join(S, '.video-tayyorlash');
+  if (!fs.existsSync(belgi) || fs.readFileSync(belgi, 'utf8').trim() !== ILDIZ) return;
+  fs.rmSync(S, { recursive: true, force: true });
   const umumiy = path.join(claudePapka(), 'CLAUDE.md');
   if (fs.existsSync(umumiy)) {
     const t = fs.readFileSync(umumiy, 'utf8').replace(new RegExp(`\\n*${BLOK_BOSHI}[\\s\\S]*?${BLOK_OXIRI}\\n?`), '\n');
