@@ -20,7 +20,8 @@ const FAOL = path.join(ILDIZ, '.faol');
 const ADMIN_KALIT = path.join(ILDIZ, 'admin', '.sir', 'kalit.json');
 const PAKET = path.join(ILDIZ, 'yuk', 'paket.bin');
 const RUXSAT_URL = `https://raw.githubusercontent.com/${REPO}/main/ruxsat.json`;
-const TEKSHIR_ORALIQ = 6 * 3600e3;      // shuncha vaqt ichida qayta so'ralmaydi
+const RUXSAT_API = `https://api.github.com/repos/${REPO}/contents/ruxsat.json?ref=main`;
+const TEKSHIR_ORALIQ = 3600e3;          // shuncha vaqt ichida qayta so'ralmaydi (cheklash ko'pi bilan 1 soatda yetadi)
 const OFLAYN_MUDDAT = 7 * 24 * 3600e3;  // internet bo'lmasa shuncha kun ishlayveradi
 const SKILL_NOMI = 'reklama-video';
 const BLOK_BOSHI = '<!-- video-tayyorlash:boshi -->', BLOK_OXIRI = '<!-- video-tayyorlash:oxiri -->';
@@ -104,9 +105,22 @@ export function paketOch(buf, kalitHex) {
 
 // ---------- ruxsat (cheklash ro'yxati GitHub'da) ----------
 async function ruxsatOl() {
-  const r = await fetch(RUXSAT_URL + '?t=' + Date.now(), { signal: AbortSignal.timeout(10000), headers: { 'Cache-Control': 'no-cache' } });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
+  // GitHub «main» ni bir necha daqiqa keshlaydi (raw ham, API ham). Shuning uchun avval git bilan main ning HOZIRGI commit'ini
+  // olamiz va faylni shu commit bo'yicha o'qiymiz (commit manzili o'zgarmaydi — eski nusxa chiqmaydi). Git bo'lmasa — API, raw.
+  const urllar = [];
+  const ls = spawnSync('git', ['ls-remote', `https://github.com/${REPO}.git`, 'refs/heads/main'], { encoding: 'utf8', timeout: 15000, windowsHide: true });
+  const sha = /^([0-9a-f]{40})\s/.exec(ls.stdout || '')?.[1];
+  if (sha) urllar.push([`https://raw.githubusercontent.com/${REPO}/${sha}/ruxsat.json`, {}]);
+  urllar.push([RUXSAT_API, { Accept: 'application/vnd.github.raw+json' }], [RUXSAT_URL + '?t=' + Date.now(), { 'Cache-Control': 'no-cache' }]);
+  let xato;
+  for (const [url, sarlavha] of urllar) {
+    try {
+      const r = await fetch(url, { signal: AbortSignal.timeout(10000), headers: { 'User-Agent': 'video-tayyorlash', ...sarlavha } });
+      if (r.ok) return await r.json();
+      xato = new Error('HTTP ' + r.status);
+    } catch (e) { xato = e; }
+  }
+  throw xato;
 }
 const cheklanganmi = (rx, kod) => (rx?.cheklangan || []).map(kodTozala).includes(kod);
 
@@ -141,6 +155,9 @@ function olibTashla() {
     const p = path.join(ILDIZ, papka);
     if (fs.existsSync(p)) fs.rmSync(p, { recursive: true, force: true });
   }
+  // bo'sh qolgan papkalar (foydalanuvchi fayli bor papkalar qoladi)
+  const bosh = (p) => { for (const d of fs.readdirSync(p, { withFileTypes: true })) if (d.isDirectory() && d.name !== '.git') bosh(path.join(p, d.name)); if (p !== ILDIZ && !fs.readdirSync(p).length) fs.rmdirSync(p); };
+  bosh(ILDIZ);
   skillOlib();
   fs.rmSync(FAOL, { recursive: true, force: true });
 }
@@ -172,7 +189,11 @@ export function skillOrnat() {
   const S = path.join(claudePapka(), 'skills', SKILL_NOMI);
   if (fs.existsSync(S)) {
     const belgi = path.join(S, '.video-tayyorlash');
-    if (!fs.existsSync(belgi)) { const z = `${S}.eski-${Date.now()}`; fs.renameSync(S, z); console.log('eski skill zaxiraga: ' + z); }
+    if (!fs.existsSync(belgi)) {
+      // zaxira skills/ dan TASHQARIGA — ichida qolsa Claude uni ikkinchi «reklama-video» deb yuklaydi
+      const z = path.join(claudePapka(), 'skills-zaxira', `${SKILL_NOMI}-${Date.now()}`);
+      fs.mkdirSync(path.dirname(z), { recursive: true }); fs.renameSync(S, z); console.log('eski skill zaxiraga: ' + z);
+    }
     else fs.rmSync(S, { recursive: true, force: true });
   }
   fs.cpSync(manba, S, { recursive: true });

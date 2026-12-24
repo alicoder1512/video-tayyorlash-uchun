@@ -76,6 +76,7 @@ sababini top, tuzat va skriptni qayta ishga tushir (qayta ishga tushirish xavfsi
 | Xato | Nima qilish |
 |---|---|
 | `npm ci` yiqildi | `node --version` 20+ ekanini va tarmoq/proksini tekshir |
+| `ffmpeg.exe` topilmadi (3-bosqich) | yangi npm o'rnatish skriptlarini bloklagan: `vosita` ichida `node node_modules/ffmpeg-static/install.js`, keyin skriptni qayta ishga tushir |
 | uv yoki Python yuklanmadi | github.com ochilishini tekshir (`Invoke-WebRequest https://github.com -UseBasicParsing`) |
 | model yuklanmadi | internetni tekshir yoki `-ModelManba` bilan fleshkadan ber |
 | ovoz (Gapiring) ishlamadi | huggingface.co ochilishini tekshir: ovoz modeli birinchi marta shu yerdan yuklanadi |
