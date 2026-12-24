@@ -22,10 +22,32 @@
     "real-video/.claude/launch.json",
     "real-video/vosita",
     "real-video/loyihalar/sinov",
-    "real-video/loyihalar/ovoz-namuna"
+    "real-video/loyihalar/ovoz-namuna",
+    "real-video/loyihalar/ovoz-tanlash"
   ],
   "tashla": {
-    "papkalar": ["node_modules", "out", "out16", "xom", "vo-sahna", "vo", "kesh", "bin", ".git", "_savat"],
-    "fayllar": ["*.f32", "_muqova.html", "whisper*.log", "varaq*.jpg", "tekshir*.jpg", "*.key", ".env", "*.stackdump", "*.mp4"]
+    "papkalar": [
+      "node_modules",
+      "out",
+      "out16",
+      "xom",
+      "vo-sahna",
+      "vo",
+      "kesh",
+      "bin",
+      ".git",
+      "_savat"
+    ],
+    "fayllar": [
+      "*.f32",
+      "_muqova.html",
+      "whisper*.log",
+      "varaq*.jpg",
+      "tekshir*.jpg",
+      "*.key",
+      ".env",
+      "*.stackdump",
+      "*.mp4"
+    ]
   }
 }
