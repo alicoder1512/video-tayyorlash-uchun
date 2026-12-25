@@ -1,5 +1,5 @@
 // GitHub sekin bo'lsa — tarqatish uchun ikkita zip (admin kompyuterida):
-//   node admin/zip-yasa.mjs [chiqish papkasi]        (sukut: ../tarqatish)
+//   node admin/zip-yasa.mjs [chiqish papkasi] [--faqat-repo]   (sukut: ../tarqatish; --faqat-repo — modellar zip'i qayta yasalmaydi)
 //   1. video-tayyorlash-uchun.zip (~25 MB) — GitHub'dagi reponing o'zi (git clone --depth 1, .git bilan — keyin `yangila`
 //      ishlaydi). Faqat ochiq fayllar + shifrlangan paket: token baribir kerak. MAHALLIY papkadan EMAS (unda fayllar ochiq).
 //   2. modellar.zip (~1,6 GB) — ochiq modellar: whisper (kesh/modellar/navaistt_v2_medium_ct2) va Gapiring (real-video/kesh/gapiring/edge).
@@ -10,7 +10,8 @@ import path from 'path';
 import { spawnSync } from 'child_process';
 import { ILDIZ, REPO } from '../ochar.mjs';
 
-const CHIQ = path.resolve(process.argv[2] || path.join(ILDIZ, '..', 'tarqatish'));
+const ARG = process.argv.slice(2), FAQAT_REPO = ARG.includes('--faqat-repo');
+const CHIQ = path.resolve(ARG.find((a) => !a.startsWith('--')) || path.join(ILDIZ, '..', 'tarqatish'));
 fs.mkdirSync(CHIQ, { recursive: true });
 const ishla = (b, a, o = {}) => { const r = spawnSync(b, a, { stdio: 'inherit', ...o }); if (r.status) throw new Error(`${b} ${a[0]} yiqildi`); };
 // Git Bash'dagi GNU tar «D:» ni tarmoq manzili deb tushunadi va zip yasamaydi — Windows'ning o'z bsdtar'i
@@ -25,7 +26,8 @@ ishla(TAR, ['-a', '-c', '-f', z1, 'video-tayyorlash-uchun'], { cwd: tmp });
 fs.rmSync(tmp, { recursive: true, force: true });
 console.log(`1. ${z1} — ${mb(z1)}`);
 
-// 2. modellar
+// 2. modellar (o'zgarmaydi — yangi versiyadan keyin faqat repo zip'i yangilanadi)
+if (FAQAT_REPO) process.exit(0);
 const W = path.join(ILDIZ, 'kesh', 'modellar', 'navaistt_v2_medium_ct2'), G = path.join(ILDIZ, 'real-video', 'kesh', 'gapiring', 'edge');
 for (const p of [W, G]) if (!fs.existsSync(p)) throw new Error('topilmadi: ' + p);
 const m = fs.mkdtempSync(path.join(os.tmpdir(), 'zipm-'));
