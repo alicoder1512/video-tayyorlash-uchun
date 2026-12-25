@@ -14,6 +14,8 @@
     "namuna/README.md",
     "loyihalar/kidopath-target",
     "loyihalar/alifbo-dastur",
+    "loyihalar/ornatish-qollanma",
+    "loyihalar/perimetr-yuza-4-sinf",
     "real-video/CLAUDE.md",
     "real-video/YORIQNOMA.md",
     "real-video/OVOZ-QOLLANMA.md",
@@ -36,7 +38,8 @@
       "kesh",
       "bin",
       ".git",
-      "_savat"
+      "_savat",
+      "sinov"
     ],
     "fayllar": [
       "*.f32",
