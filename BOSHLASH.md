@@ -37,8 +37,14 @@ GitHub hisobi va `gh` kerak emas, chunki repo ochiq.
 ## 2. Yuklab olish
 
 ```powershell
-git clone https://github.com/alicoder1512/video-tayyorlash-uchun.git "<PAPKA>"
+git clone --depth 1 https://github.com/alicoder1512/video-tayyorlash-uchun.git "<PAPKA>"
 ```
+`--depth 1` faqat oxirgi versiyani oladi (~25 MB). Busiz eski versiyalarning hammasi ham yuklanadi va har versiya ~22 MB
+qo'shadi. Keyingi yangilashlar (`ochar.mjs yangila` → `git pull`) shu qisqa klonda ham ishlaydi.
+
+Whisper modeli (~1,5 GB) fleshkada yoki zip'da berilgan bo'lsa, avval ochib, papka yo'lini 5-qadamda `-ModelManba` ga
+bering. Gapiring modeli (`edge` papkasi, ~117 MB) berilgan bo'lsa, uni `<PAPKA>\real-video\kesh\gapiring\edge` ga ko'chiring:
+shunda u internetdan yuklanmaydi.
 
 ## 3. Kompyuter kodi va token
 
