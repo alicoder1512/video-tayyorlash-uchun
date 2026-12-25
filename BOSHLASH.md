@@ -42,6 +42,11 @@ git clone --depth 1 https://github.com/alicoder1512/video-tayyorlash-uchun.git "
 `--depth 1` faqat oxirgi versiyani oladi (~25 MB). Busiz eski versiyalarning hammasi ham yuklanadi va har versiya ~22 MB
 qo'shadi. Keyingi yangilashlar (`ochar.mjs yangila` → `git pull`) shu qisqa klonda ham ishlaydi.
 
+**Zip bilan berilgan bo'lsa** (GitHub sekin bo'lganda admin ikkita zip beradi, `admin/zip-yasa.mjs` yasaydi):
+- `video-tayyorlash-uchun.zip` — shu reponing o'zi (`.git` bilan). Clone o'rniga uni tanlangan joyga oching:
+  ichidagi `video-tayyorlash-uchun` papkasi = `<PAPKA>`. Internet bo'lsa `git -C "<PAPKA>" pull` bilan oxirgi versiyaga keltiring.
+- `modellar.zip` — ochiq modellar. Oching; `navaistt_v2_medium_ct2` → 5-qadamda `-ModelManba`, `gapiring\edge` → pastdagicha.
+
 Whisper modeli (~1,5 GB) fleshkada yoki zip'da berilgan bo'lsa, avval ochib, papka yo'lini 5-qadamda `-ModelManba` ga
 bering. Gapiring modeli (`edge` papkasi, ~117 MB) berilgan bo'lsa, uni `<PAPKA>\real-video\kesh\gapiring\edge` ga ko'chiring:
 shunda u internetdan yuklanmaydi.

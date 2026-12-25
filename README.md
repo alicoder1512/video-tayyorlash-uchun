@@ -26,6 +26,8 @@ GitHub hisobi kerak emas. Faqat Windows 10/11.
 - **https://aicoder.uz/kalit/admin** (parol bilan): kompyuter kodidan token yasash, kompyuterni cheklash yoki qayta yoqish,
   har kompyuter oxirgi marta qachon ishlagani. Kompyuterlar ruxsatni shu serverdan so'raydi (`admin/kalit-server.mjs`).
 - `ADMIN-PANEL.bat` → http://localhost:8790 (admin kompyuterida): yangi versiyani chiqarish.
+- `node admin/zip-yasa.mjs` → `..	arqatish`: GitHub sekin bo'lsa tarqatish uchun ikki zip — repo (~45 MB, faqat ochiq fayllar
+  va shifrlangan paket) va ochiq modellar (~1,4 GB). O'rnatilgan papkani zip qilmang: unda vositalar shifrdan ochilgan.
 
 Asosiy kalit (`admin/.sir/kalit.json`) GitHub'ga yuklanmaydi.
 
