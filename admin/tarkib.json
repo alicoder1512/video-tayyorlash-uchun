@@ -50,7 +50,8 @@
       "*.key",
       ".env",
       "*.stackdump",
-      "*.mp4"
+      "*.mp4",
+      "talaffuz-mahalliy.json"
     ]
   }
 }
