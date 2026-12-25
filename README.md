@@ -28,3 +28,13 @@ GitHub hisobi kerak emas. Faqat Windows 10/11.
 - `ADMIN-PANEL.bat` → http://localhost:8790 (admin kompyuterida): yangi versiyani chiqarish.
 
 Asosiy kalit (`admin/.sir/kalit.json`) GitHub'ga yuklanmaydi.
+
+### Boshqa kompyuterni admin qilish (vositalarni o'zgartirish va yangi versiya chiqarish uchun)
+
+1. O'sha kompyuterga oddiy tartibda o'rnating (yuqoridagi 1–4-qadamlar): token aicoder.uz/kalit/admin dan olinadi.
+   Shunda manba fayllar shifrdan ochiladi.
+2. Fleshkadagi `kalit.json` ni `<papka>\admin\.sir\kalit.json` ga qo'ying. Endi bu kompyuter — admin.
+3. GitHub'ga yozish uchun repo egasi hisobi bilan kiring: `gh auth login` (brauzerda o'zingiz kirasiz).
+4. Vositalarni o'zgartiring, keyin `ADMIN-PANEL.bat` → «Yangi versiyani chiqarish» (yoki Claude'ga «yangi versiyani chiqar»).
+
+Tokenlar va cheklash uchun admin kompyuter shart emas: panel istalgan brauzerdan ochiladi.
